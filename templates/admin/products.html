@@ -1,0 +1,63 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Товары — Laur Admin{% endblock %}
+{% block page_title %}Товары{% endblock %}
+
+{% block header_actions %}
+<a href="/admin/products/new" class="btn btn-primary">+ Добавить товар</a>
+{% endblock %}
+
+{% block content %}
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>Фото</th>
+      <th>Название</th>
+      <th>Бренд</th>
+      <th>Размер</th>
+      <th>Цена</th>
+      <th>Статус</th>
+      <th>Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in products %}
+    <tr>
+      <td class="td-thumb">
+        {% set cover = p.photos | selectattr("is_cover") | first %}
+        {% if cover %}
+          <img src="/static/uploads/{{ cover.filename }}" class="table-thumb" alt="">
+        {% elif p.photos %}
+          <img src="/static/uploads/{{ p.photos[0].filename }}" class="table-thumb" alt="">
+        {% else %}
+          <div class="table-thumb no-photo">—</div>
+        {% endif %}
+      </td>
+      <td>{{ p.title }}</td>
+      <td>{{ p.brand or "—" }}</td>
+      <td>{{ p.size or "—" }}</td>
+      <td>{{ p.price | int }} ₽</td>
+      <td>
+        {% if p.is_sold %}
+          <span class="badge badge-sold">Продано</span>
+        {% elif p.is_available %}
+          <span class="badge badge-ok">В наличии</span>
+        {% else %}
+          <span class="badge badge-hidden">Скрыт</span>
+        {% endif %}
+      </td>
+      <td class="td-actions">
+        <a href="/admin/products/{{ p.id }}/edit" class="btn btn-sm btn-secondary">Ред.</a>
+        <a href="/product/{{ p.slug }}" target="_blank" class="btn btn-sm btn-secondary">Смотреть</a>
+        <form method="post" action="/admin/products/{{ p.id }}/delete" style="display:inline"
+              onsubmit="return confirm('Удалить товар {{ p.title }}?')">
+          <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty-cell">Товаров пока нет. <a href="/admin/products/new">Добавить</a></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

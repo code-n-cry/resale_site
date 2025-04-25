@@ -1,0 +1,196 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{% if product %}Ред. товара{% else %}Новый товар{% endif %} — Laur Admin{% endblock %}
+{% block page_title %}{% if product %}Редактировать: {{ product.title }}{% else %}Новый товар{% endif %}{% endblock %}
+
+{% block header_actions %}
+{% if product %}
+<a href="/product/{{ product.slug }}" target="_blank" class="btn btn-secondary">Смотреть на сайте</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% set action = "/admin/products/" ~ product.id ~ "/edit" if product else "/admin/products/new" %}
+<form method="post" action="{{ action }}" enctype="multipart/form-data" class="product-form">
+
+  <!-- Основная информация -->
+  <section class="form-section">
+    <h3>Основная информация</h3>
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label>Название *</label>
+        <input type="text" name="title" value="{{ product.title if product else '' }}" required class="input">
+      </div>
+
+      <div class="form-group">
+        <label>Бренд</label>
+        <input type="text" name="brand" value="{{ product.brand or '' if product else '' }}" class="input">
+      </div>
+
+      <div class="form-group">
+        <label>Категория</label>
+        <select name="category_id" class="input">
+          <option value="">— без категории —</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if product and product.category_id == cat.id %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Размер</label>
+        <input type="text" name="size" value="{{ product.size or '' if product else '' }}" class="input" placeholder="XS / S / M / 46 / …">
+      </div>
+
+      <div class="form-group">
+        <label>Состояние</label>
+        <select name="condition" class="input">
+          <option value="">—</option>
+          {% for c in ["Новое с биркой", "Новое без бирки", "Отличное", "Хорошее", "Удовлетворительное"] %}
+          <option value="{{ c }}" {% if product and product.condition == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Цена (₽) *</label>
+        <input type="number" name="price" value="{{ product.price if product else '' }}" required class="input" min="0" step="0.01">
+      </div>
+
+      <div class="form-group">
+        <label>Цена до скидки (₽)</label>
+        <input type="number" name="original_price" value="{{ product.original_price or '' if product else '' }}" class="input" min="0" step="0.01">
+      </div>
+
+      <div class="form-group full">
+        <label>Описание</label>
+        <textarea name="description" rows="4" class="input textarea">{{ product.description or '' if product else '' }}</textarea>
+      </div>
+
+      <div class="form-group checkboxes">
+        <label class="checkbox-label">
+          <input type="checkbox" name="is_available" {% if not product or product.is_available %}checked{% endif %}>
+          В наличии (показывать в каталоге)
+        </label>
+        {% if product %}
+        <label class="checkbox-label">
+          <input type="checkbox" name="is_sold" {% if product.is_sold %}checked{% endif %}>
+          Продано
+        </label>
+        {% endif %}
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Замеры -->
+  <section class="form-section">
+    <h3>Замеры (см)</h3>
+    <div class="form-grid measure-grid">
+      {% set m = measurements %}
+      <div class="form-group">
+        <label>Обхват груди</label>
+        <input type="number" name="chest" value="{{ m.chest or '' if m else '' }}" class="input" step="0.1" min="0">
+      </div>
+      <div class="form-group">
+        <label>Обхват талии</label>
+        <input type="number" name="waist" value="{{ m.waist or '' if m else '' }}" class="input" step="0.1" min="0">
+      </div>
+      <div class="form-group">
+        <label>Обхват бёдер</label>
+        <input type="number" name="hips" value="{{ m.hips or '' if m else '' }}" class="input" step="0.1" min="0">
+      </div>
+      <div class="form-group">
+        <label>Ширина плеч</label>
+        <input type="number" name="shoulder" value="{{ m.shoulder or '' if m else '' }}" class="input" step="0.1" min="0">
+      </div>
+      <div class="form-group">
+        <label>Длина изделия</label>
+        <input type="number" name="length" value="{{ m.length or '' if m else '' }}" class="input" step="0.1" min="0">
+      </div>
+      <div class="form-group">
+        <label>Длина рукава</label>
+        <input type="number" name="sleeve" value="{{ m.sleeve or '' if m else '' }}" class="input" step="0.1" min="0">
+      </div>
+      <div class="form-group">
+        <label>Шаговый шов</label>
+        <input type="number" name="inseam" value="{{ m.inseam or '' if m else '' }}" class="input" step="0.1" min="0">
+      </div>
+      <div class="form-group">
+        <label>Высота посадки</label>
+        <input type="number" name="rise" value="{{ m.rise or '' if m else '' }}" class="input" step="0.1" min="0">
+      </div>
+      <div class="form-group">
+        <label>Обхват шеи</label>
+        <input type="number" name="neck" value="{{ m.neck or '' if m else '' }}" class="input" step="0.1" min="0">
+      </div>
+      <div class="form-group full">
+        <label>Доп. заметки по замерам</label>
+        <textarea name="measurement_notes" rows="2" class="input textarea">{{ m.notes or '' if m else '' }}</textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Фото -->
+  <section class="form-section">
+    <h3>Фотографии</h3>
+
+    {% if product and product.photos %}
+    <div class="photo-grid">
+      {% for ph in product.photos | sort(attribute='order') %}
+      <div class="photo-item {% if ph.is_cover %}is-cover{% endif %}">
+        <img src="/static/uploads/{{ ph.filename }}" alt="">
+        {% if ph.is_cover %}<div class="cover-badge">Обложка</div>{% endif %}
+        <div class="photo-actions">
+          {% if not ph.is_cover %}
+          <form method="post" action="/admin/photos/{{ ph.id }}/cover">
+            <button type="submit" class="btn btn-xs btn-secondary">Сделать обложкой</button>
+          </form>
+          {% endif %}
+          <form method="post" action="/admin/photos/{{ ph.id }}/delete"
+                onsubmit="return confirm('Удалить фото?')">
+            <button type="submit" class="btn btn-xs btn-danger">Удалить</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="upload-area">
+      <label>Добавить фото (можно несколько)</label>
+      <input type="file" name="photos" accept="image/*" multiple class="input file-input"
+             id="photo-upload">
+      <div id="preview-container" class="preview-grid"></div>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-lg">
+      {% if product %}Сохранить изменения{% else %}Создать товар{% endif %}
+    </button>
+    <a href="/admin/products" class="btn btn-secondary btn-lg">Отмена</a>
+  </div>
+
+</form>
+
+<script>
+document.getElementById('photo-upload').addEventListener('change', function() {
+  const container = document.getElementById('preview-container');
+  container.innerHTML = '';
+  for (const file of this.files) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.className = 'preview-thumb';
+      container.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  }
+});
+</script>
+{% endblock %}

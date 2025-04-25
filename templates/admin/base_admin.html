@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Админ — Laur{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="admin-body">
+
+  <aside class="sidebar">
+    <a href="/" class="sidebar-logo">LAUR</a>
+    <nav class="sidebar-nav">
+      <a href="/admin/" class="{% if request.url.path == '/admin/' %}active{% endif %}">Дашборд</a>
+      <a href="/admin/products" class="{% if '/admin/products' in request.url.path %}active{% endif %}">Товары</a>
+      <a href="/admin/categories" class="{% if '/admin/categories' in request.url.path %}active{% endif %}">Категории</a>
+    </nav>
+    <a href="/" class="sidebar-site-link">Перейти на сайт →</a>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-header">
+      <h2>{% block page_title %}{% endblock %}</h2>
+      {% block header_actions %}{% endblock %}
+    </header>
+
+    <div class="admin-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+</body>
+</html>

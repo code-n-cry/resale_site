@@ -1,0 +1,31 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Дашборд — Laur Admin{% endblock %}
+{% block page_title %}Дашборд{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ total }}</div>
+    <div class="stat-label">Всего товаров</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ available }}</div>
+    <div class="stat-label">В наличии</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ sold }}</div>
+    <div class="stat-label">Продано</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ categories }}</div>
+    <div class="stat-label">Категорий</div>
+  </div>
+</div>
+
+<div class="quick-actions">
+  <a href="/admin/products/new" class="btn btn-primary">+ Добавить товар</a>
+  <a href="/admin/products" class="btn btn-secondary">Все товары</a>
+  <a href="/admin/categories" class="btn btn-secondary">Категории</a>
+</div>
+{% endblock %}

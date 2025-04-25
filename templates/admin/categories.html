@@ -1,0 +1,41 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Категории — Laur Admin{% endblock %}
+{% block page_title %}Категории{% endblock %}
+
+{% block content %}
+<div class="admin-section">
+  <form method="post" action="/admin/categories/create" class="inline-form">
+    <input type="text" name="name" placeholder="Название категории" required class="input">
+    <button type="submit" class="btn btn-primary">Добавить</button>
+  </form>
+</div>
+
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Название</th>
+      <th>Slug</th>
+      <th>Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for cat in categories %}
+    <tr>
+      <td>{{ cat.id }}</td>
+      <td>{{ cat.name }}</td>
+      <td><code>{{ cat.slug }}</code></td>
+      <td>
+        <form method="post" action="/admin/categories/{{ cat.id }}/delete"
+              onsubmit="return confirm('Удалить категорию {{ cat.name }}?')">
+          <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="empty-cell">Категорий пока нет</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

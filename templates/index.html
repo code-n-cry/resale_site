@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог — Laur{% endblock %}
+
+{% block content %}
+<section class="catalog-header">
+  <h1>Каталог</h1>
+
+  {% if categories %}
+  <div class="category-tabs">
+    <a href="/" class="tab {% if not active_category %}active{% endif %}">Все</a>
+    {% for cat in categories %}
+    <a href="/category/{{ cat.slug }}" class="tab {% if active_category and active_category.id == cat.id %}active{% endif %}">
+      {{ cat.name }}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+{% if products %}
+<div class="product-grid">
+  {% for p in products %}
+  <a href="/product/{{ p.slug }}" class="product-card">
+    <div class="product-img-wrap">
+      {% set cover = p.photos | selectattr("is_cover") | first %}
+      {% if cover %}
+        <img src="/static/uploads/{{ cover.filename }}" alt="{{ p.title }}">
+      {% elif p.photos %}
+        <img src="/static/uploads/{{ p.photos[0].filename }}" alt="{{ p.title }}">
+      {% else %}
+        <div class="no-photo">нет фото</div>
+      {% endif %}
+      {% if p.is_sold %}
+        <span class="badge badge-sold">Продано</span>
+      {% endif %}
+    </div>
+    <div class="product-info">
+      <div class="product-brand">{{ p.brand or "" }}</div>
+      <div class="product-title">{{ p.title }}</div>
+      <div class="product-meta">
+        {% if p.size %}<span class="tag">{{ p.size }}</span>{% endif %}
+        {% if p.condition %}<span class="tag">{{ p.condition }}</span>{% endif %}
+      </div>
+      <div class="product-price">
+        {% if p.original_price %}
+          <span class="price-old">{{ p.original_price | int }} ₽</span>
+        {% endif %}
+        <span class="price">{{ p.price | int }} ₽</span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">Товаров пока нет.</p>
+{% endif %}
+{% endblock %}

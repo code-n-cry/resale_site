@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.title }} — Laur{% endblock %}
+
+{% block content %}
+<div class="product-detail">
+
+  <!-- Галерея -->
+  <div class="product-gallery">
+    {% if product.photos %}
+      {% set cover = product.photos | selectattr("is_cover") | first %}
+      <div class="gallery-main">
+        <img id="main-img"
+          src="/static/uploads/{{ cover.filename if cover else product.photos[0].filename }}"
+          alt="{{ product.title }}">
+      </div>
+      {% if product.photos | length > 1 %}
+      <div class="gallery-thumbs">
+        {% for ph in product.photos %}
+        <img src="/static/uploads/{{ ph.filename }}"
+             alt=""
+             class="thumb {% if ph.is_cover %}active{% endif %}"
+             onclick="document.getElementById('main-img').src=this.src; document.querySelectorAll('.thumb').forEach(t=>t.classList.remove('active')); this.classList.add('active');">
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="no-photo large">нет фото</div>
+    {% endif %}
+  </div>
+
+  <!-- Инфо -->
+  <div class="product-detail-info">
+    {% if product.brand %}
+    <div class="detail-brand">{{ product.brand }}</div>
+    {% endif %}
+
+    <h1 class="detail-title">{{ product.title }}</h1>
+
+    <div class="detail-price-row">
+      {% if product.original_price %}
+        <span class="price-old">{{ product.original_price | int }} ₽</span>
+      {% endif %}
+      <span class="price large">{{ product.price | int }} ₽</span>
+      {% if product.is_sold %}
+        <span class="badge badge-sold">Продано</span>
+      {% endif %}
+    </div>
+
+    <div class="detail-tags">
+      {% if product.size %}
+        <div class="detail-row"><span class="label">Размер</span><span>{{ product.size }}</span></div>
+      {% endif %}
+      {% if product.condition %}
+        <div class="detail-row"><span class="label">Состояние</span><span>{{ product.condition }}</span></div>
+      {% endif %}
+      {% if product.category %}
+        <div class="detail-row"><span class="label">Категория</span><span>{{ product.category.name }}</span></div>
+      {% endif %}
+    </div>
+
+    {% if product.description %}
+    <div class="detail-desc">
+      <h3>Описание</h3>
+      <p>{{ product.description }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Замеры -->
+    {% if product.measurements %}
+    {% set m = product.measurements %}
+    {% set has_any = m.chest or m.waist or m.hips or m.length or m.shoulder or m.sleeve or m.inseam or m.rise or m.neck %}
+    {% if has_any or m.notes %}
+    <div class="detail-measurements">
+      <h3>Замеры (см)</h3>
+      <table class="measure-table">
+        {% if m.chest %}<tr><td>Обхват груди</td><td>{{ m.chest }}</td></tr>{% endif %}
+        {% if m.waist %}<tr><td>Обхват талии</td><td>{{ m.waist }}</td></tr>{% endif %}
+        {% if m.hips %}<tr><td>Обхват бёдер</td><td>{{ m.hips }}</td></tr>{% endif %}
+        {% if m.shoulder %}<tr><td>Ширина плеч</td><td>{{ m.shoulder }}</td></tr>{% endif %}
+        {% if m.length %}<tr><td>Длина изделия</td><td>{{ m.length }}</td></tr>{% endif %}
+        {% if m.sleeve %}<tr><td>Длина рукава</td><td>{{ m.sleeve }}</td></tr>{% endif %}
+        {% if m.inseam %}<tr><td>Шаговый шов</td><td>{{ m.inseam }}</td></tr>{% endif %}
+        {% if m.rise %}<tr><td>Высота посадки</td><td>{{ m.rise }}</td></tr>{% endif %}
+        {% if m.neck %}<tr><td>Обхват шеи</td><td>{{ m.neck }}</td></tr>{% endif %}
+      </table>
+      {% if m.notes %}
+      <p class="measure-notes">{{ m.notes }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% endif %}
+
+  </div>
+</div>
+
+<a href="/" class="back-link">← Назад в каталог</a>
+{% endblock %}

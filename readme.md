@@ -5,12 +5,14 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 
 Адреса
-URL	Описание
-http://localhost:8000/	Публичный каталог
-http://localhost:8000/product/{slug}	Карточка товара
-http://localhost:8000/admin/	Дашборд
-http://localhost:8000/admin/products/new	Добавить товар
-http://localhost:8000/admin/categories	Управление категориями
+
+URL	                                       Описание
+http://localhost:8000/	                   Публичный каталог
+http://localhost:8000/product/{slug}	     Карточка товара
+http://localhost:8000/admin/	             Дашборд
+http://localhost:8000/admin/products/new	 Добавить товар
+http://localhost:8000/admin/categories	   Управление категориями
+
 Что умеет админка
 Добавление товара с названием, ценой, брендом, размером, состоянием, описанием
 Загрузка нескольких фото с превью перед сохранением, выбор обложки, удаление отдельных фото

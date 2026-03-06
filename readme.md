@@ -6,12 +6,12 @@ uvicorn main:app --reload
 
 Адреса
 
-URL	                                       Описание
-http://localhost:8000/	                   Публичный каталог
-http://localhost:8000/product/{slug}	     Карточка товара
-http://localhost:8000/admin/	             Дашборд
-http://localhost:8000/admin/products/new	 Добавить товар
-http://localhost:8000/admin/categories	   Управление категориями
+URL	                                       Описание<br>
+http://localhost:8000/	                   Публичный каталог<br>
+http://localhost:8000/product/{slug}	     Карточка товара<br>
+http://localhost:8000/admin/	             Дашборд<br>
+http://localhost:8000/admin/products/new	 Добавить товар<br>
+http://localhost:8000/admin/categories	   Управление категориями<br>
 
 Что умеет админка
 Добавление товара с названием, ценой, брендом, размером, состоянием, описанием
